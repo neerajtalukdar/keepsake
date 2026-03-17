@@ -22,6 +22,7 @@ export type Database = {
           avatar_url?: string | null
           couple_id?: string | null
         }
+        Relationships: []
       }
       couples: {
         Row: {
@@ -33,7 +34,10 @@ export type Database = {
           id?: string
           invite_code: string
         }
-        Update: never
+        Update: {
+          invite_code?: string
+        }
+        Relationships: []
       }
       couple_members: {
         Row: {
@@ -49,7 +53,10 @@ export type Database = {
           user_id: string
           role: 'creator' | 'partner'
         }
-        Update: never
+        Update: {
+          role?: 'creator' | 'partner'
+        }
+        Relationships: []
       }
       memories: {
         Row: {
@@ -78,8 +85,10 @@ export type Database = {
           date?: string
           photo_paths?: string[] | null
         }
+        Relationships: []
       }
     }
+    Views: Record<string, never>
     Functions: {
       get_my_couple_id: {
         Args: Record<string, never>

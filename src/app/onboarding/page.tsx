@@ -6,11 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 
 function generateInviteCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
-  let code = ''
-  for (let i = 0; i < 8; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)]
-  }
-  return code
+  const randomValues = crypto.getRandomValues(new Uint8Array(8))
+  return Array.from(randomValues, (v) => chars[v % chars.length]).join('')
 }
 
 export default function OnboardingPage() {

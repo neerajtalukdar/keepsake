@@ -34,11 +34,11 @@ export default function SignupPage() {
       return
     }
 
-    // Update profile name after signup
+    // Name is passed via auth metadata and will be set by the trigger.
+    // Update profile name as a best-effort (trigger may have already set it).
     if (data.user) {
       const name = formData.get('name') as string
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (supabase as any)
+      await supabase
         .from('profiles')
         .update({ name })
         .eq('id', data.user.id)

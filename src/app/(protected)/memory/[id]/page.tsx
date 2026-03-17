@@ -23,9 +23,12 @@ export default function MemoryDetailPage() {
     _photos: File[]
   ) {
     setPending(true)
-    await updateMemory(values)
-    setEditing(false)
-    setPending(false)
+    try {
+      await updateMemory(values)
+      setEditing(false)
+    } finally {
+      setPending(false)
+    }
   }
 
   async function handleDelete() {

@@ -26,7 +26,7 @@ export default function AddMemoryPage() {
       for (const photo of photos) {
         const resized = await resizeImage(photo)
         const ext = photo.name.split('.').pop() || 'jpg'
-        const path = `memories/${profile.couple_id}/${crypto.randomUUID()}.${ext}`
+        const path = `${profile.couple_id}/${crypto.randomUUID()}.${ext}`
 
         const { error: uploadError } = await supabase.storage
           .from('memories')

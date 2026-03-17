@@ -60,8 +60,8 @@ CREATE TABLE public.memories (
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS trigger AS $$
 BEGIN
-  INSERT INTO public.profiles (id, email)
-  VALUES (NEW.id, NEW.email);
+  INSERT INTO public.profiles (id, email, name)
+  VALUES (NEW.id, NEW.email, NEW.raw_user_meta_data->>'name');
   RETURN NEW;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
@@ -128,9 +128,9 @@ CREATE POLICY "Users can view own couple"
   ON public.couples FOR SELECT
   USING (id = public.get_my_couple_id());
 
-CREATE POLICY "Authenticated users can create a couple"
+CREATE POLICY "Authenticated users without a couple can create one"
   ON public.couples FOR INSERT
-  WITH CHECK (auth.uid() IS NOT NULL);
+  WITH CHECK (auth.uid() IS NOT NULL AND public.get_my_couple_id() IS NULL);
 
 -- couple_members
 CREATE POLICY "Users can view own couple members"
@@ -170,15 +170,14 @@ CREATE POLICY "Couple members can upload photos"
   WITH CHECK (
     bucket_id = 'memories'
     AND auth.uid() IS NOT NULL
-    AND (storage.foldername(name))[1] = 'memories'
-    AND (storage.foldername(name))[2] = public.get_my_couple_id()::text
+    AND (storage.foldername(name))[1] = public.get_my_couple_id()::text
   );
 
 CREATE POLICY "Couple members can view photos"
   ON storage.objects FOR SELECT
   USING (
     bucket_id = 'memories'
-    AND (storage.foldername(name))[2] = public.get_my_couple_id()::text
+    AND (storage.foldername(name))[1] = public.get_my_couple_id()::text
   );
 
 CREATE POLICY "Authors can delete photos"
